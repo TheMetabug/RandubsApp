@@ -1,0 +1,32 @@
+# Visual Studio
+.vscode/
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Personal editor settings
+.editorconfig
+dotnet-tools.json
+
+# ASP.NET Core
+project.lock.json
+project.fragment.lock.json
+artifacts/
+bin/
+obj/
+out/
+
+# Environment variables
+.env
+
+# Logs
+*.log
+
+# Mac
+*.DS_Store
+*.AppleDouble
+.LSOverride
+Icon
+__MACOSX/
