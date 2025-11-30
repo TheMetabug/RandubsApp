@@ -1,0 +1,142 @@
+@page "/"
+@using RandubsApp.Components.PlayerCard
+@using RandubsApp.Components
+@using System.Linq
+
+@inject HttpClient Http
+
+<PageTitle>Randubs</PageTitle>
+<div class="container randubs-page-container">
+    <div class="row randubs-info-container">
+        <h2 class="col-lg-8 col-sm-6 offset-sm-0">Round: @_gameSession.Round</h2>
+        <h4 class="col-lg-4 col-sm-6 joincode-txt">Join code: @_gameSession.JoinCode
+                <input
+                    @bind="_joinCode"
+                    class="joincode-input"
+                    maxlength="4"              
+                />
+        </h4>
+    </div>
+    <div class="row col-10 randubs-player-container">
+        @if (_gameSession.Players == null)
+        {
+            <p><em>Loading...</em></p>
+        }
+        else
+        {
+            <div class="player-cards">
+                @foreach (var player in _gameSession.Players)
+                {
+                    <PlayerCard
+                        @ref="playerCardRefs[player.Id]"
+                        TPlayer="Player"
+                        Player="player"
+                    />
+                }
+            </div>
+        }
+    </div>  
+    <div class="row col-10 randubs-functions-container container">
+        <button class="" @onclick="RedTeamWon">Red Wins</button>
+        <button @onclick="BlueTeamWon">Blue Wins</button>
+        <button @onclick="RotateTeams">Rotate Teams</button>
+        <button @onclick="Reset">Reset</button>
+    </div>
+</div>
+
+@code {
+    private GameSession? _gameSession;
+
+    private int _round = 0;
+
+    private string _joinCode = "ABCD";
+
+    private Dictionary<int, PlayerCard<Player>> playerCardRefs = new();
+
+    private const string _playersUrl = "sample-data/players.json";
+
+    private readonly Dictionary<int, string[]> _teamRotation = new Dictionary<int, string[]>
+    {
+        { 0, new string[] { "red", "red", "blue", "blue" } },
+        { 1, new string[] { "red", "blue", "red", "blue" } },
+        { 2, new string[] { "red", "blue", "blue", "red" } },
+        { 3, new string[] { "blue", "blue", "red", "red" } },
+        { 4, new string[] { "blue", "red", "blue", "red" } },
+        { 5, new string[] { "blue", "red", "red", "blue" } },
+    };
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (_gameSession == null)
+            _gameSession = new GameSession();
+
+        Player[] ?players = await Http.GetFromJsonAsync<Player[]>(_playersUrl);
+
+        _gameSession.Players = players;
+
+        for (int i = 0; i < _gameSession.Players?.Length; i++)
+        {
+            _gameSession.Players[i].Team = _teamRotation[_gameSession.Round][i];
+        }
+    }
+
+    private void IncrementAllScores()
+    {
+        foreach (var playerCard in playerCardRefs.Values)
+        {
+            playerCard.IncrementScore();
+        }
+    }
+
+    private void RotateTeams()
+    {
+        if (_gameSession == null) return;
+
+        _round = (_round + 1) % _teamRotation.Count;
+
+        for (int i = 0; i < _gameSession.Players?.Length; i++)
+        {
+            _gameSession.Players[i].Team = _teamRotation[_round][i];
+        }
+    }
+
+    private void RedTeamWon()
+    {
+        if (_gameSession == null) return;
+
+        _gameSession.Round = _gameSession.Round + 1;
+
+        _gameSession.Players?.Where(p => p.Team == "red").ToList()
+            .ForEach(p => p.Score = p.Score + 1);
+        _gameSession.Players?.Where(p => p.Team == "blue").ToList()
+            .ForEach(p => p.Score = p.Score - 1);
+
+        RotateTeams();
+    }
+
+    private void BlueTeamWon()
+    {
+        if (_gameSession == null) return;
+
+        _gameSession.Round = _gameSession.Round + 1;
+
+        _gameSession.Players?.Where(p => p.Team == "blue").ToList()
+            .ForEach(p => p.Score = p.Score + 1);
+        _gameSession.Players?.Where(p => p.Team == "red").ToList()
+            .ForEach(p => p.Score = p.Score - 1);
+
+        RotateTeams();
+    }
+
+    private void Reset()
+    {
+        if (_gameSession == null) return;
+
+        _gameSession.Round = 0;
+
+        for (int i = 0; i < _gameSession.Players?.Length; i++)
+        {
+            _gameSession.Players = new Player[4];
+        }
+    }
+}

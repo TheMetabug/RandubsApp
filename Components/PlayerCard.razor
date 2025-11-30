@@ -1,0 +1,148 @@
+@namespace RandubsApp.Components.PlayerCard
+@using static RandubsApp.Pages.Randubs
+@using RandubsApp.Components
+@typeparam TPlayer
+@inject IJSRuntime JSRuntime
+
+<div
+    id="player-card-@Player?.Id"
+    class="player-card @_teamClass"
+    @ref="_cardContainer">
+    @if (Player == null)
+    {
+        <h3>Loading..</h3>
+    }
+    else
+    {
+        <div class="score-display">
+            <input @bind="Player.Score" class="score-input" />
+        </div>
+        <div class="name-display">
+            <input
+                @bind="Player.Name"
+                class="name-input"
+                @oninput="AdjustPlayerName"
+                @onfocusout="AdjustPlayerName"
+                @onblur="AdjustPlayerName"
+                style="font-size: @(_fontSize)px;"
+                @ref="_nameInput"
+                maxlength="26"
+            />
+            <span class="hidden-text" @ref="_hiddenText">
+                @Player.Name
+            </span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public Player? Player { get; set; }
+
+    private string _teamClass { get; set; } = string.Empty;
+
+    private ElementReference _hiddenText;
+    private ElementReference _cardContainer;
+    private ElementReference _nameInput;
+    private string _inputText { get; set; } = string.Empty;
+    private double _fontSize = 26;
+    private const double _maxFontSize = 26;
+    private const double _minFontSize = 8;
+
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+        if (Player == null) return;
+
+        SetTeam(Player.Team);
+        SetScore(Player.Score);
+    }
+    
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        if (Player == null) return;
+
+        SetTeam(Player.Team);
+        SetScore(Player.Score);
+        StateHasChanged();
+    }
+
+    public void SetScore(float score)
+    {
+        if (Player == null) return;
+
+        Player.Score = score;
+    }
+
+    public void IncrementScore()
+    {
+        if (Player == null) return;
+
+        Player.Score++;
+    }
+
+    public void DecrementScore()
+    {
+        if (Player == null) return;
+
+        Player.Score--;
+    }
+
+    public void SetTeam(string team)
+    {
+        if (Player == null || team == null) return;
+
+        if (team.ToLower() == "red")
+        {
+            _teamClass = "team-red";
+            Player.Team = "red";
+        }
+        else if (team.ToLower() == "blue")
+        {
+            _teamClass = "team-blue";
+            Player.Team = "blue";
+        }
+
+        StateHasChanged();
+    }
+
+    private async void AdjustPlayerName(FocusEventArgs e)
+    {
+        AdjustNameFontSize();
+        StateHasChanged();
+    }
+
+    private async void AdjustPlayerName(ChangeEventArgs e)
+    {
+        _inputText = e.Value?.ToString() ?? string.Empty;
+
+        AdjustNameFontSize();
+        StateHasChanged();
+    }
+
+    private async void AdjustNameFontSize()
+    {
+        if (JSRuntime == null) return;
+
+        var textBoxWidth = await MeasureElementWidthAsync(_cardContainer);
+        var hiddenTextWidth = await MeasureElementWidthAsync(_hiddenText);
+        
+        _fontSize = (textBoxWidth + 16 * 2) / _inputText.Length; 
+
+        if (_fontSize > _maxFontSize)
+        {
+            _fontSize = _maxFontSize;
+        }
+        else if (_fontSize < _minFontSize)
+        {
+            _fontSize = _minFontSize;
+        }
+    }
+
+    private async Task<double> MeasureElementWidthAsync(ElementReference element)
+    {
+        return await JSRuntime.InvokeAsync<double>("measureElementWidth", element);
+    }
+
+}

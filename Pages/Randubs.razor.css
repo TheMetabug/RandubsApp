@@ -1,0 +1,21 @@
+.player-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: center;
+}
+
+.joincode-input {
+    background: none;
+    border: none;
+    color: whitesmoke;
+    width: 10rem;
+}
+
+.joincode-input:focus {
+    outline: none;
+}
+
+.joincode-txt {
+    color: rgb(163, 163, 163);
+}

@@ -1,0 +1,21 @@
+@namespace RandubsApp.Components.PlayerCard
+@using static RandubsApp.Pages.Randubs
+@using RandubsApp.Components
+@typeparam TPlayer
+@inject IJSRuntime JSRuntime
+
+<div>
+</div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        base.OnInitialized();
+    }
+    
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        StateHasChanged();
+    }
+}

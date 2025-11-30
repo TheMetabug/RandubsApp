@@ -1,0 +1,26 @@
+﻿[
+  {
+    "Id": 0,
+    "Name": "P1",
+    "Score": 0.0,
+    "Team": "Red"
+  },
+  {
+    "Id": 1,
+    "Name": "P2",
+    "Score": 0.0,
+    "Team": "Red"
+  },
+  {
+    "Id": 2,
+    "Name": "P3",
+    "Score": 0.0,
+    "Team": "Blue"
+  },
+  {
+    "Id": 3,
+    "Name": "P4",
+    "Score": 0.0,
+    "Team": "Blue"
+  }
+]
